@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace renderPolicyGovernorDecision {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -20,11 +26,11 @@ export namespace renderPolicyGovernorDecision {
     decidedAt: {
       displayName: 'DecidedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    decisionCode: {
-      displayName: 'DecisionCode';
+    decisionVerdict: {
+      displayName: 'DecisionVerdict';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,22 +59,22 @@ export namespace renderPolicyGovernorDecision {
       nullable: false;
       type: 'string';
     };
-    isSelfSovereign: {
-      displayName: 'IsSelfSovereign';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    policyVersion: {
-      displayName: 'PolicyVersion';
+    policyRationale: {
+      displayName: 'PolicyRationale';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    rationale: {
-      displayName: 'Rationale';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +92,16 @@ export namespace renderPolicyGovernorDecision {
   };
 
   /**
-   * Apply the independent policy ruleset to a quality gate result and produce an approve, reject, or escalate decision.
+   * Produces an independent policy-governor decision on whether a quality-gated composition may proceed.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decidedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly decidedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionCode: ActionParam.PrimitiveType<'string'>;
+    readonly decisionVerdict: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +111,11 @@ export namespace renderPolicyGovernorDecision {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSelfSovereign?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly policyVersion: ActionParam.PrimitiveType<'string'>;
+    readonly policyRationale: ActionParam.PrimitiveType<'string'>;
 
-    readonly rationale: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace renderPolicyGovernorDecision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Apply the independent policy ruleset to a quality gate result and produce an approve, reject, or escalate decision.
+     * Produces an independent policy-governor decision on whether a quality-gated composition may proceed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: renderPolicyGovernorDecision.Params,
@@ -132,29 +140,30 @@ export namespace renderPolicyGovernorDecision {
 }
 
 /**
- * Apply the independent policy ruleset to a quality gate result and produce an approve, reject, or escalate decision.
+ * Produces an independent policy-governor decision on whether a quality-gated composition may proceed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [decidedAt]
- * @param {ActionParam.PrimitiveType<"string">} decisionCode
+ * @param {ActionParam.PrimitiveType<"timestamp">} decidedAt
+ * @param {ActionParam.PrimitiveType<"string">} decisionVerdict
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSelfSovereign]
- * @param {ActionParam.PrimitiveType<"string">} policyVersion
- * @param {ActionParam.PrimitiveType<"string">} rationale
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} policyRationale
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface renderPolicyGovernorDecision extends ActionDefinition<renderPolicyGovernorDecision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'renderPolicyGovernorDecision';
-    description: 'Apply the independent policy ruleset to a quality gate result and produce an approve, reject, or escalate decision.';
+    description: 'Produces an independent policy-governor decision on whether a quality-gated composition may proceed.';
     displayName: 'Render Policy Governor Decision';
     modifiedEntities: {
       PolicyGovernorDecision: {

@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-tsumugu")
   (:iri-base "https://itonami.cloud/ns/tsumugu-manga-publishing#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :tsumugu-manga-publishing/PanelComposition
     (:extends [:kotoba/Resource])
-    (:implements [:tsumugu-manga-publishing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsumugu-manga-publishing/entityId)
-    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/panelIndex :tsumugu-manga-publishing/layoutDirective :tsumugu-manga-publishing/dialogueText :tsumugu-manga-publishing/artStyleToken :tsumugu-manga-publishing/generatedAt :tsumugu-manga-publishing/isDraft])
-    (:invariant "An actor instance must maintain exactly one active StateGraph session; concurrent sessions are rejected.")
-    (:meaning "StateGraph containment actor that orchestrates the full manga publishing pipeline from generation through commit."))
+    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/panelIndex :tsumugu-manga-publishing/renderPrompt :tsumugu-manga-publishing/styleConsistencyScore :tsumugu-manga-publishing/isCommitted :tsumugu-manga-publishing/generatedAt])
+    (:invariant "The actor must maintain its own kotoba-server identity and never delegate ownership to an external PDS.")
+    (:meaning "Self-sovereign AT Protocol identity that orchestrates manga generation, quality gating, and publishing."))
 
   (class :tsumugu-manga-publishing/PageComposition
     (:extends [:kotoba/Resource])
-    (:implements [:tsumugu-manga-publishing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsumugu-manga-publishing/entityId)
-    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/chapterNumber :tsumugu-manga-publishing/pageIndex :tsumugu-manga-publishing/isSplashPage :tsumugu-manga-publishing/totalPanels :tsumugu-manga-publishing/assembledAt :tsumugu-manga-publishing/renderVersion])
-    (:invariant "Cacao ingestion must reject any content that does not conform to the Spirit in Physics universe schema.")
-    (:meaning "Kotoba S-form specification for the cacao (content ingestion) phase of the pipeline."))
+    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/chapterTitle :tsumugu-manga-publishing/pageLayout :tsumugu-manga-publishing/totalPanels :tsumugu-manga-publishing/isCommitted :tsumugu-manga-publishing/assembledAt])
+    (:invariant "No phase transition may occur outside the declared StateGraph topology.")
+    (:meaning "LangGraph StateGraph runtime that contains and sequences all actor phases."))
 
   (class :tsumugu-manga-publishing/QualityGateResult
     (:extends [:kotoba/Resource])
-    (:implements [:tsumugu-manga-publishing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsumugu-manga-publishing/entityId)
-    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/tournamentRound :tsumugu-manga-publishing/canonFidelityScore :tsumugu-manga-publishing/styleConsistencyScore :tsumugu-manga-publishing/narrativeCoherenceScore :tsumugu-manga-publishing/compositeScore :tsumugu-manga-publishing/verdict])
-    (:invariant "A tournament round must include at least three independent co-scientist evaluators; single-evaluator rounds are invalid.")
-    (:meaning "Multi-agent evaluation loop that scores page compositions on canon fidelity, style consistency, and narrative coherence."))
+    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/tournamentRound :tsumugu-manga-publishing/passScore :tsumugu-manga-publishing/canonFidelityScore :tsumugu-manga-publishing/passed :tsumugu-manga-publishing/evaluatedAt])
+    (:invariant "No composition may reach human approval without a prior policy-governor decision.")
+    (:meaning "Independent governance boundary that evaluates compositions before human approval."))
 
   (class :tsumugu-manga-publishing/PolicyGovernorDecision
     (:extends [:kotoba/Resource])
-    (:implements [:tsumugu-manga-publishing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsumugu-manga-publishing/entityId)
-    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/decisionCode :tsumugu-manga-publishing/policyVersion :tsumugu-manga-publishing/rationale :tsumugu-manga-publishing/decidedAt :tsumugu-manga-publishing/isSelfSovereign])
-    (:invariant "The PolicyGovernor must operate without access to the generator model's internal state; decisions are derived solely from policy rules and e")
-    (:meaning "Independent governance layer that applies policy rules to quality gate results before human review."))
+    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/decisionVerdict :tsumugu-manga-publishing/policyRationale :tsumugu-manga-publishing/decidedAt])
+    (:invariant "Ledger entries are strictly append-only; no existing entry may be modified or deleted.")
+    (:meaning "Immutable, append-only ledger recording all committed manga artifacts."))
 
   (class :tsumugu-manga-publishing/HumanApprovalRecord
     (:extends [:kotoba/Resource])
-    (:implements [:tsumugu-manga-publishing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsumugu-manga-publishing/entityId)
-    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/approverIdentity :tsumugu-manga-publishing/approvalNotes :tsumugu-manga-publishing/approvedAt :tsumugu-manga-publishing/isFinalApproval])
-    (:invariant "Ledger entries are strictly append-only; no entry may be modified or deleted after recording.")
-    (:meaning "Immutable, append-only record of all committed artifacts, ensuring auditability and tamper-evidence."))
+    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/approverIdentity :tsumugu-manga-publishing/approvalVerdict :tsumugu-manga-publishing/approvalNotes :tsumugu-manga-publishing/approvedAt])
+    (:invariant "A composition must pass at least one full tournament round before governance review.")
+    (:meaning "Multi-evaluator quality-gate tournament ensuring canon fidelity and style consistency."))
 
   (class :tsumugu-manga-publishing/CommitLedgerEntry
     (:extends [:kotoba/Resource])
-    (:implements [:tsumugu-manga-publishing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :tsumugu-manga-publishing/entityId)
-    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/cid :tsumugu-manga-publishing/atProtoUri :tsumugu-manga-publishing/committedAt :tsumugu-manga-publishing/ledgerIndex :tsumugu-manga-publishing/isRelayPublished])
-    (:invariant "The actor's DID must be independently resolvable and must not delegate signing authority to any external owner.")
-    (:meaning "Self-sovereign AT Protocol identity for the tsumugu actor, enabling relay/pull publishing without owner hand-off."))
+    (:required [:tsumugu-manga-publishing/entityId :tsumugu-manga-publishing/commitSequence :tsumugu-manga-publishing/contentDigest :tsumugu-manga-publishing/isImmutable :tsumugu-manga-publishing/committedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An append-only ledger entry recording a committed manga artifact."))
 
-  (relation :tsumugu-manga-publishing/containsPanel
+  (relation :tsumugu-manga-publishing/pageContainsPanel
     (:from :tsumugu-manga-publishing/PageComposition)
     (:to :tsumugu-manga-publishing/PanelComposition)
     (:foreign-key :tsumugu-manga-publishing/entityId))
 
-  (relation :tsumugu-manga-publishing/evaluatesPage
-    (:from :tsumugu-manga-publishing/QualityGateResult)
-    (:to :tsumugu-manga-publishing/PageComposition)
-    (:foreign-key :tsumugu-manga-publishing/entityId))
-
-  (relation :tsumugu-manga-publishing/governsQualityResult
-    (:from :tsumugu-manga-publishing/PolicyGovernorDecision)
+  (relation :tsumugu-manga-publishing/panelEvaluatedByGate
+    (:from :tsumugu-manga-publishing/PanelComposition)
     (:to :tsumugu-manga-publishing/QualityGateResult)
     (:foreign-key :tsumugu-manga-publishing/entityId))
 
-  (relation :tsumugu-manga-publishing/approvesGovernedPage
-    (:from :tsumugu-manga-publishing/HumanApprovalRecord)
+  (relation :tsumugu-manga-publishing/gateResultGovernedByPolicy
+    (:from :tsumugu-manga-publishing/QualityGateResult)
     (:to :tsumugu-manga-publishing/PolicyGovernorDecision)
     (:foreign-key :tsumugu-manga-publishing/entityId))
 
-  (relation :tsumugu-manga-publishing/commitsApprovedPage
-    (:from :tsumugu-manga-publishing/CommitLedgerEntry)
+  (relation :tsumugu-manga-publishing/policyDecisionApprovedByHuman
+    (:from :tsumugu-manga-publishing/PolicyGovernorDecision)
     (:to :tsumugu-manga-publishing/HumanApprovalRecord)
     (:foreign-key :tsumugu-manga-publishing/entityId))
+
+  (relation :tsumugu-manga-publishing/approvalCommitLedgerEntry
+    (:from :tsumugu-manga-publishing/HumanApprovalRecord)
+    (:to :tsumugu-manga-publishing/CommitLedgerEntry)
+    (:foreign-key :tsumugu-manga-publishing/entityId))
+
+  (cross-relation :tsumugu-manga-publishing/tsumuguMangaPublishingToRepositoryAnchor
+    (:from :tsumugu-manga-publishing/PanelComposition)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :tsumugu-manga-publishing/repositoryAnchorId))
+
+  (cross-relation :tsumugu-manga-publishing/tsumuguMangaPublishingToCanonicalParent
+    (:from :tsumugu-manga-publishing/PanelComposition)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :tsumugu-manga-publishing/canonicalTargetId))
 
   (action :tsumugu-manga-publishing/generate-panel-composition
     (:target :tsumugu-manga-publishing/PanelComposition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Invoke the kami-mangaka render pipeline to produce a new panel composition for a given page context."))
+    (:meaning "Creates a new panel composition via the kami-mangaka render pipeline for a given page."))
 
   (action :tsumugu-manga-publishing/assemble-page-composition
     (:target :tsumugu-manga-publishing/PageComposition)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Collect approved panel compositions and assemble them into a complete manga page."))
+    (:meaning "Assembles multiple panel compositions into a complete manga page."))
 
   (action :tsumugu-manga-publishing/run-quality-gate-tournament
     (:target :tsumugu-manga-publishing/QualityGateResult)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Submit a page composition to the co-scientist tournament for canon fidelity, style consistency, and narrative coherence evaluation."))
+    (:meaning "Initiates a co-scientist tournament to evaluate panel compositions for canon fidelity and style consistency."))
 
   (action :tsumugu-manga-publishing/render-policy-governor-decision
     (:target :tsumugu-manga-publishing/PolicyGovernorDecision)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Apply the independent policy ruleset to a quality gate result and produce an approve, reject, or escalate decision."))
+    (:meaning "Produces an independent policy-governor decision on whether a quality-gated composition may proceed."))
 
   (action :tsumugu-manga-publishing/record-human-approval
     (:target :tsumugu-manga-publishing/HumanApprovalRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Log a human editor's approval of a policy-governed page composition, optionally with editorial notes."))
+    (:meaning "Records a human approver's verdict on a policy-governed composition."))
 
   (action :tsumugu-manga-publishing/append-commit-ledger-entry
     (:target :tsumugu-manga-publishing/CommitLedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a fully approved page composition as a new append-only entry in the commit ledger and publish to the AT Protocol PDS."))
+    (:meaning "Appends an immutable entry to the append-only commit ledger after full governance clearance."))
 
 )

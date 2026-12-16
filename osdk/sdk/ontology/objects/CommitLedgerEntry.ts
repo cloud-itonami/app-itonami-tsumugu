@@ -17,42 +17,50 @@ import type {
 
 export namespace CommitLedgerEntry {
   export type PropertyKeys =
-    | 'atProtoUri'
-    | 'cid'
+    | 'canonicalTargetId'
+    | 'commitSequence'
     | 'committedAt'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRelayPublished'
-    | 'ledgerIndex'
+    | 'isImmutable'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly commitEntry: HumanApprovalRecord.ObjectSet;
+    readonly ledgerEntries: $SingleLinkAccessor<HumanApprovalRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AtProtoUri'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly atProtoUri: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Cid'
+     *   display name: 'CommitSequence'
      */
-    readonly cid: $PropType['string'] | undefined;
+    readonly commitSequence: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CommittedAt'
      */
     readonly committedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentDigest'
+     */
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +94,21 @@ export namespace CommitLedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsRelayPublished'
+     *   display name: 'IsImmutable'
      */
-    readonly isRelayPublished: $PropType['boolean'] | undefined;
+    readonly isImmutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LedgerIndex'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ledgerIndex: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface CommitLedgerEntry extends $ObjectTypeDefinition {
     strictProps: CommitLedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CommitLedgerEntry';
-    description: 'An append-only ledger entry recording a committed page composition to the AT Protocol PDS.';
+    description: 'An append-only ledger entry recording a committed manga artifact.';
     displayName: 'Commit Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface CommitLedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      commitEntry: $ObjectMetadata.Link<HumanApprovalRecord, true>;
+      ledgerEntries: $ObjectMetadata.Link<HumanApprovalRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +175,27 @@ export interface CommitLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AtProtoUri'
+       *   display name: 'CanonicalTargetId'
        */
-      atProtoUri: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Cid'
+       *   display name: 'CommitSequence'
        */
-      cid: $PropertyDef<'string', 'nullable', 'single'>;
+      commitSequence: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CommittedAt'
        */
       committedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentDigest'
+       */
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +229,21 @@ export interface CommitLedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRelayPublished'
+       *   display name: 'IsImmutable'
        */
-      isRelayPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LedgerIndex'
+       *   display name: 'OntologyVerificationState'
        */
-      ledgerIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,11 +17,17 @@ export namespace assemblePageComposition {
       nullable: true;
       type: 'timestamp';
     };
-    chapterNumber: {
-      displayName: 'ChapterNumber';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    chapterTitle: {
+      displayName: 'ChapterTitle';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,20 +59,26 @@ export namespace assemblePageComposition {
       nullable: false;
       type: 'string';
     };
-    isSplashPage: {
-      displayName: 'IsSplashPage';
+    isCommitted: {
+      displayName: 'IsCommitted';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    pageIndex: {
-      displayName: 'PageIndex';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pageLayout: {
+      displayName: 'PageLayout';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
-    renderVersion: {
-      displayName: 'RenderVersion';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -74,7 +86,7 @@ export namespace assemblePageComposition {
     totalPanels: {
       displayName: 'TotalPanels';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'integer';
     };
     updatedAt: {
@@ -92,12 +104,14 @@ export namespace assemblePageComposition {
   };
 
   /**
-   * Collect approved panel compositions and assemble them into a complete manga page.
+   * Assembles multiple panel compositions into a complete manga page.
    */
   export interface Params {
     readonly assembledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly chapterNumber: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly chapterTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +123,15 @@ export namespace assemblePageComposition {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSplashPage: ActionParam.PrimitiveType<'boolean'>;
+    readonly isCommitted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly pageIndex: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly renderVersion?: ActionParam.PrimitiveType<'string'> | null;
+    readonly pageLayout: ActionParam.PrimitiveType<'string'>;
 
-    readonly totalPanels?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly totalPanels: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace assemblePageComposition {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Collect approved panel compositions and assemble them into a complete manga page.
+     * Assembles multiple panel compositions into a complete manga page.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: assemblePageComposition.Params,
@@ -140,30 +156,32 @@ export namespace assemblePageComposition {
 }
 
 /**
- * Collect approved panel compositions and assemble them into a complete manga page.
+ * Assembles multiple panel compositions into a complete manga page.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"timestamp">} [assembledAt]
- * @param {ActionParam.PrimitiveType<"integer">} chapterNumber
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} chapterTitle
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isSplashPage
- * @param {ActionParam.PrimitiveType<"integer">} pageIndex
- * @param {ActionParam.PrimitiveType<"string">} [renderVersion]
- * @param {ActionParam.PrimitiveType<"integer">} [totalPanels]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCommitted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pageLayout
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} totalPanels
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface assemblePageComposition extends ActionDefinition<assemblePageComposition.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'assemblePageComposition';
-    description: 'Collect approved panel compositions and assemble them into a complete manga page.';
+    description: 'Assembles multiple panel compositions into a complete manga page.';
     displayName: 'Assemble Page Composition';
     modifiedEntities: {
       PageComposition: {

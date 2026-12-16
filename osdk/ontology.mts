@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-tsumugu under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,24 @@ export const objPanelComposition = defineObject({
   apiName: "PanelComposition",
   displayName: "Panel Composition",
   pluralDisplayName: "Panel Compositions",
-  description: "A single manga panel generated by the kami-mangaka render pipeline, containing layout, dialogue, and art directives.",
+  description: "A single manga panel composition generated by the kami-mangaka render pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     panelIndex: int(),
-    layoutDirective: str(),
-    dialogueText: str(),
-    artStyleToken: str(),
+    renderPrompt: str(),
+    styleConsistencyScore: dbl(),
+    isCommitted: bool(),
     generatedAt: ts(),
-    isDraft: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +155,24 @@ export const objPageComposition = defineObject({
   apiName: "PageComposition",
   displayName: "Page Composition",
   pluralDisplayName: "Page Compositions",
-  description: "A complete manga page assembled from multiple panel compositions, ready for quality-gate evaluation.",
+  description: "A full manga page assembled from multiple panel compositions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    chapterNumber: int(),
-    pageIndex: int(),
-    isSplashPage: bool(),
+    chapterTitle: str(),
+    pageLayout: str(),
     totalPanels: int(),
+    isCommitted: bool(),
     assembledAt: ts(),
-    renderVersion: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,22 +182,24 @@ export const objQualityGateResult = defineObject({
   apiName: "QualityGateResult",
   displayName: "Quality Gate Result",
   pluralDisplayName: "Quality Gate Results",
-  description: "The outcome of a co-scientist tournament evaluation for a page composition, including scores and pass/fail verdict.",
+  description: "Result of a co-scientist quality-gate tournament evaluating a composition.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     tournamentRound: int(),
+    passScore: dbl(),
     canonFidelityScore: dbl(),
-    styleConsistencyScore: dbl(),
-    narrativeCoherenceScore: dbl(),
-    compositeScore: dbl(),
-    verdict: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    passed: bool(),
+    evaluatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,21 +209,22 @@ export const objPolicyGovernorDecision = defineObject({
   apiName: "PolicyGovernorDecision",
   displayName: "Policy Governor Decision",
   pluralDisplayName: "Policy Governor Decisions",
-  description: "An independent policy decision by the PolicyGovernor on whether a quality-gated page may proceed to human review or commit.",
+  description: "An independent policy-governor decision on whether a composition may proceed.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    decisionCode: str(),
-    policyVersion: str(),
-    rationale: str(),
+    decisionVerdict: str(),
+    policyRationale: str(),
     decidedAt: ts(),
-    isSelfSovereign: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -183,20 +234,23 @@ export const objHumanApprovalRecord = defineObject({
   apiName: "HumanApprovalRecord",
   displayName: "Human Approval Record",
   pluralDisplayName: "Human Approval Records",
-  description: "A record of human editorial approval for a page composition that has passed policy governance.",
+  description: "A record of human approval for a composition after policy governance.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     approverIdentity: str(),
+    approvalVerdict: str(),
     approvalNotes: str(),
     approvedAt: ts(),
-    isFinalApproval: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,28 +260,30 @@ export const objCommitLedgerEntry = defineObject({
   apiName: "CommitLedgerEntry",
   displayName: "Commit Ledger Entry",
   pluralDisplayName: "Commit Ledger Entrys",
-  description: "An append-only ledger entry recording a committed page composition to the AT Protocol PDS.",
+  description: "An append-only ledger entry recording a committed manga artifact.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    cid: str(),
-    atProtoUri: str(),
+    commitSequence: int(),
+    contentDigest: str(),
+    isImmutable: bool(),
     committedAt: ts(),
-    ledgerIndex: int(),
-    isRelayPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkContainsPanel = defineLink({
-  apiName: "containsPanel",
+export const linkPageContainsPanel = defineLink({
+  apiName: "pageContainsPanel",
   one: {
     object: objPageComposition,
     metadata: {
@@ -249,31 +305,54 @@ export const linkContainsPanel = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEvaluatesPage = defineLink({
-  apiName: "evaluatesPage",
+export const linkPanelEvaluatedByGate = defineLink({
+  apiName: "panelEvaluatedByGate",
   one: {
-    object: objQualityGateResult,
+    object: objPanelComposition,
     metadata: {
-      apiName: "evaluatingResult",
-      displayName: "evaluatingResult",
-      pluralDisplayName: "evaluatingResult",
+      apiName: "evaluatedPanel",
+      displayName: "evaluatedPanel",
+      pluralDisplayName: "evaluatedPanel",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPageComposition,
+    object: objQualityGateResult,
     metadata: {
-      apiName: "evaluatedPages",
-      displayName: "evaluatedPages",
-      pluralDisplayName: "evaluatedPages",
+      apiName: "gateResults",
+      displayName: "gateResults",
+      pluralDisplayName: "gateResults",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkGovernsQualityResult = defineLink({
-  apiName: "governsQualityResult",
+export const linkGateResultGovernedByPolicy = defineLink({
+  apiName: "gateResultGovernedByPolicy",
+  one: {
+    object: objQualityGateResult,
+    metadata: {
+      apiName: "governingDecision",
+      displayName: "governingDecision",
+      pluralDisplayName: "governingDecision",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPolicyGovernorDecision,
+    metadata: {
+      apiName: "evaluatedResults",
+      displayName: "evaluatedResults",
+      pluralDisplayName: "evaluatedResults",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkPolicyDecisionApprovedByHuman = defineLink({
+  apiName: "policyDecisionApprovedByHuman",
   one: {
     object: objPolicyGovernorDecision,
     metadata: {
@@ -284,19 +363,19 @@ export const linkGovernsQualityResult = defineLink({
     },
   },
   toMany: {
-    object: objQualityGateResult,
+    object: objHumanApprovalRecord,
     metadata: {
-      apiName: "governedResults",
-      displayName: "governedResults",
-      pluralDisplayName: "governedResults",
+      apiName: "approvalRecords",
+      displayName: "approvalRecords",
+      pluralDisplayName: "approvalRecords",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkApprovesGovernedPage = defineLink({
-  apiName: "approvesGovernedPage",
+export const linkApprovalCommitLedgerEntry = defineLink({
+  apiName: "approvalCommitLedgerEntry",
   one: {
     object: objHumanApprovalRecord,
     metadata: {
@@ -307,51 +386,74 @@ export const linkApprovesGovernedPage = defineLink({
     },
   },
   toMany: {
-    object: objPolicyGovernorDecision,
+    object: objCommitLedgerEntry,
     metadata: {
-      apiName: "approvedDecisions",
-      displayName: "approvedDecisions",
-      pluralDisplayName: "approvedDecisions",
+      apiName: "ledgerEntries",
+      displayName: "ledgerEntries",
+      pluralDisplayName: "ledgerEntries",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCommitsApprovedPage = defineLink({
-  apiName: "commitsApprovedPage",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "tsumuguMangaPublishingToRepositoryAnchor",
   one: {
-    object: objCommitLedgerEntry,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "commitEntry",
-      displayName: "commitEntry",
-      pluralDisplayName: "commitEntry",
+      apiName: "tsumuguMangaPublishingGovernedRecords",
+      displayName: "tsumuguMangaPublishingGovernedRecords",
+      pluralDisplayName: "tsumuguMangaPublishingGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objHumanApprovalRecord,
+    object: objPanelComposition,
     metadata: {
-      apiName: "approvedRecords",
-      displayName: "approvedRecords",
-      pluralDisplayName: "approvedRecords",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "tsumuguMangaPublishingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "tsumuguMangaPublishingDomainItems",
+      displayName: "tsumuguMangaPublishingDomainItems",
+      pluralDisplayName: "tsumuguMangaPublishingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPanelComposition,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionGeneratePanelComposition = defineCreateObjectAction({
   objectType: objPanelComposition,
   apiName: "generate-panel-composition",
   displayName: "Generate Panel Composition",
-  description: "Invoke the kami-mangaka render pipeline to produce a new panel composition for a given page context.",
+  description: "Creates a new panel composition via the kami-mangaka render pipeline for a given page.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     panelIndex: reqInt(),
-    layoutDirective: reqStr(),
-    dialogueText: reqStr(),
+    renderPrompt: reqStr(),
+    styleConsistencyScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -364,13 +466,13 @@ export const actionAssemblePageComposition = defineCreateObjectAction({
   objectType: objPageComposition,
   apiName: "assemble-page-composition",
   displayName: "Assemble Page Composition",
-  description: "Collect approved panel compositions and assemble them into a complete manga page.",
+  description: "Assembles multiple panel compositions into a complete manga page.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    chapterNumber: reqInt(),
-    pageIndex: reqInt(),
-    isSplashPage: reqBool(),
+    chapterTitle: reqStr(),
+    pageLayout: reqStr(),
+    totalPanels: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -383,13 +485,13 @@ export const actionRunQualityGateTournament = defineCreateObjectAction({
   objectType: objQualityGateResult,
   apiName: "run-quality-gate-tournament",
   displayName: "Run Quality Gate Tournament",
-  description: "Submit a page composition to the co-scientist tournament for canon fidelity, style consistency, and narrative coherence evaluation.",
+  description: "Initiates a co-scientist tournament to evaluate panel compositions for canon fidelity and style consistency.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     tournamentRound: reqInt(),
+    passScore: reqDbl(),
     canonFidelityScore: reqDbl(),
-    styleConsistencyScore: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -402,13 +504,13 @@ export const actionRenderPolicyGovernorDecision = defineCreateObjectAction({
   objectType: objPolicyGovernorDecision,
   apiName: "render-policy-governor-decision",
   displayName: "Render Policy Governor Decision",
-  description: "Apply the independent policy ruleset to a quality gate result and produce an approve, reject, or escalate decision.",
+  description: "Produces an independent policy-governor decision on whether a quality-gated composition may proceed.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    decisionCode: reqStr(),
-    policyVersion: reqStr(),
-    rationale: reqStr(),
+    decisionVerdict: reqStr(),
+    policyRationale: reqStr(),
+    decidedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -421,13 +523,13 @@ export const actionRecordHumanApproval = defineCreateObjectAction({
   objectType: objHumanApprovalRecord,
   apiName: "record-human-approval",
   displayName: "Record Human Approval",
-  description: "Log a human editor's approval of a policy-governed page composition, optionally with editorial notes.",
+  description: "Records a human approver's verdict on a policy-governed composition.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     approverIdentity: reqStr(),
+    approvalVerdict: reqStr(),
     approvalNotes: reqStr(),
-    approvedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -440,13 +542,13 @@ export const actionAppendCommitLedgerEntry = defineCreateObjectAction({
   objectType: objCommitLedgerEntry,
   apiName: "append-commit-ledger-entry",
   displayName: "Append Commit Ledger Entry",
-  description: "Record a fully approved page composition as a new append-only entry in the commit ledger and publish to the AT Protocol PDS.",
+  description: "Appends an immutable entry to the append-only commit ledger after full governance clearance.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    cid: reqStr(),
-    atProtoUri: reqStr(),
-    committedAt: reqTs(),
+    commitSequence: reqInt(),
+    contentDigest: reqStr(),
+    isImmutable: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

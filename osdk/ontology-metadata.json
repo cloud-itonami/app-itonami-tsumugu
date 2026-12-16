@@ -2,7 +2,7 @@
   "actionTypes": {
     "append-commit-ledger-entry": {
       "apiName": "append-commit-ledger-entry",
-      "description": "Record a fully approved page composition as a new append-only entry in the commit ledger and publish to the AT Protocol PDS.",
+      "description": "Appends an immutable entry to the append-only commit ledger after full governance clearance.",
       "displayName": "Append Commit Ledger Entry",
       "operations": [
         {
@@ -11,21 +11,21 @@
         }
       ],
       "parameters": {
-        "atProtoUri": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AtProtoUri",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "cid": {
+        "commitSequence": {
           "dataType": {
-            "type": "string"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "Cid",
+          "displayName": "CommitSequence",
           "required": true,
           "typeClasses": []
         },
@@ -35,6 +35,15 @@
           },
           "description": "",
           "displayName": "CommittedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -127,21 +136,30 @@
             }
           }
         },
-        "isRelayPublished": {
+        "isImmutable": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsRelayPublished",
+          "displayName": "IsImmutable",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "ledgerIndex": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LedgerIndex",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +187,7 @@
     },
     "assemble-page-composition": {
       "apiName": "assemble-page-composition",
-      "description": "Collect approved panel compositions and assemble them into a complete manga page.",
+      "description": "Assembles multiple panel compositions into a complete manga page.",
       "displayName": "Assemble Page Composition",
       "operations": [
         {
@@ -187,12 +205,21 @@
           "required": false,
           "typeClasses": []
         },
-        "chapterNumber": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ChapterNumber",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "chapterTitle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ChapterTitle",
           "required": true,
           "typeClasses": []
         },
@@ -285,30 +312,39 @@
             }
           }
         },
-        "isSplashPage": {
+        "isCommitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsSplashPage",
-          "required": true,
+          "displayName": "IsCommitted",
+          "required": false,
           "typeClasses": []
         },
-        "pageIndex": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "PageIndex",
-          "required": true,
-          "typeClasses": []
-        },
-        "renderVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RenderVersion",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "pageLayout": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PageLayout",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -318,7 +354,7 @@
           },
           "description": "",
           "displayName": "TotalPanels",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -345,7 +381,7 @@
     },
     "generate-panel-composition": {
       "apiName": "generate-panel-composition",
-      "description": "Invoke the kami-mangaka render pipeline to produce a new panel composition for a given page context.",
+      "description": "Creates a new panel composition via the kami-mangaka render pipeline for a given page.",
       "displayName": "Generate Panel Composition",
       "operations": [
         {
@@ -354,12 +390,12 @@
         }
       ],
       "parameters": {
-        "artStyleToken": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtStyleToken",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -369,15 +405,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "dialogueText": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DialogueText",
           "required": true,
           "typeClasses": []
         },
@@ -470,22 +497,22 @@
             }
           }
         },
-        "isDraft": {
+        "isCommitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDraft",
+          "displayName": "IsCommitted",
           "required": false,
           "typeClasses": []
         },
-        "layoutDirective": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LayoutDirective",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "panelIndex": {
@@ -494,6 +521,33 @@
           },
           "description": "",
           "displayName": "PanelIndex",
+          "required": true,
+          "typeClasses": []
+        },
+        "renderPrompt": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RenderPrompt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "styleConsistencyScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "StyleConsistencyScore",
           "required": true,
           "typeClasses": []
         },
@@ -521,7 +575,7 @@
     },
     "record-human-approval": {
       "apiName": "record-human-approval",
-      "description": "Log a human editor's approval of a policy-governed page composition, optionally with editorial notes.",
+      "description": "Records a human approver's verdict on a policy-governed composition.",
       "displayName": "Record Human Approval",
       "operations": [
         {
@@ -539,13 +593,22 @@
           "required": true,
           "typeClasses": []
         },
+        "approvalVerdict": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ApprovalVerdict",
+          "required": true,
+          "typeClasses": []
+        },
         "approvedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "ApprovedAt",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "approverIdentity": {
@@ -555,6 +618,15 @@
           "description": "",
           "displayName": "ApproverIdentity",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -646,12 +718,21 @@
             }
           }
         },
-        "isFinalApproval": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsFinalApproval",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -679,7 +760,7 @@
     },
     "render-policy-governor-decision": {
       "apiName": "render-policy-governor-decision",
-      "description": "Apply the independent policy ruleset to a quality gate result and produce an approve, reject, or escalate decision.",
+      "description": "Produces an independent policy-governor decision on whether a quality-gated composition may proceed.",
       "displayName": "Render Policy Governor Decision",
       "operations": [
         {
@@ -688,6 +769,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -703,15 +793,15 @@
           },
           "description": "",
           "displayName": "DecidedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "decisionCode": {
+        "decisionVerdict": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DecisionCode",
+          "displayName": "DecisionVerdict",
           "required": true,
           "typeClasses": []
         },
@@ -795,31 +885,31 @@
             }
           }
         },
-        "isSelfSovereign": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsSelfSovereign",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "policyVersion": {
+        "policyRationale": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PolicyVersion",
+          "displayName": "PolicyRationale",
           "required": true,
           "typeClasses": []
         },
-        "rationale": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Rationale",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -846,7 +936,7 @@
     },
     "run-quality-gate-tournament": {
       "apiName": "run-quality-gate-tournament",
-      "description": "Submit a page composition to the co-scientist tournament for canon fidelity, style consistency, and narrative coherence evaluation.",
+      "description": "Initiates a co-scientist tournament to evaluate panel compositions for canon fidelity and style consistency.",
       "displayName": "Run Quality Gate Tournament",
       "operations": [
         {
@@ -864,12 +954,12 @@
           "required": true,
           "typeClasses": []
         },
-        "compositeScore": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CompositeScore",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -898,6 +988,15 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
+          "typeClasses": []
+        },
+        "evaluatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EvaluatedAt",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -962,22 +1061,40 @@
             }
           }
         },
-        "narrativeCoherenceScore": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "NarrativeCoherenceScore",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "styleConsistencyScore": {
+        "passScore": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "StyleConsistencyScore",
+          "displayName": "PassScore",
           "required": true,
+          "typeClasses": []
+        },
+        "passed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Passed",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "tournamentRound": {
@@ -1006,15 +1123,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verdict": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Verdict",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.run-quality-gate-tournament",
@@ -1023,117 +1131,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-tsumugu under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CommitLedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1142,10 +1242,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "commitEntry",
-          "cardinality": "MANY",
-          "displayName": "commitEntry",
-          "linkTypeRid": "ri.CommitLedgerEntry.commits-approved-page.HumanApprovalRecord",
+          "apiName": "ledgerEntries",
+          "cardinality": "ONE",
+          "displayName": "ledgerEntries",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.HumanApprovalRecord.approval-commit-ledger-entry.CommitLedgerEntry",
           "objectTypeApiName": "HumanApprovalRecord",
           "status": "ACTIVE"
         }
@@ -1154,7 +1255,7 @@
         "aliases": [],
         "apiName": "CommitLedgerEntry",
         "datasources": [],
-        "description": "An append-only ledger entry recording a committed page composition to the AT Protocol PDS.",
+        "description": "An append-only ledger entry recording a committed manga artifact.",
         "displayName": "Commit Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1164,24 +1265,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "atProtoUri": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AtProtoUri",
-            "rid": "ri.CommitLedgerEntry.atProtoUri",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CommitLedgerEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cid": {
+          "commitSequence": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "Cid",
-            "rid": "ri.CommitLedgerEntry.cid",
+            "displayName": "CommitSequence",
+            "rid": "ri.CommitLedgerEntry.commitSequence",
             "status": {
               "type": "active"
             },
@@ -1194,6 +1295,18 @@
             },
             "displayName": "CommittedAt",
             "rid": "ri.CommitLedgerEntry.committedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentDigest",
+            "rid": "ri.CommitLedgerEntry.contentDigest",
             "status": {
               "type": "active"
             },
@@ -1260,24 +1373,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRelayPublished": {
+          "isImmutable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsRelayPublished",
-            "rid": "ri.CommitLedgerEntry.isRelayPublished",
+            "displayName": "IsImmutable",
+            "rid": "ri.CommitLedgerEntry.isImmutable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ledgerIndex": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "LedgerIndex",
-            "rid": "ri.CommitLedgerEntry.ledgerIndex",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CommitLedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CommitLedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1318,7 +1443,7 @@
     "HumanApprovalRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1327,19 +1452,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "approvingRecord",
-          "cardinality": "MANY",
-          "displayName": "approvingRecord",
-          "linkTypeRid": "ri.HumanApprovalRecord.approves-governed-page.PolicyGovernorDecision",
+          "apiName": "approvalRecords",
+          "cardinality": "ONE",
+          "displayName": "approvalRecords",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PolicyGovernorDecision.policy-decision-approved-by-human.HumanApprovalRecord",
           "objectTypeApiName": "PolicyGovernorDecision",
           "status": "ACTIVE"
         },
         {
-          "apiName": "approvedRecords",
-          "cardinality": "ONE",
-          "displayName": "approvedRecords",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CommitLedgerEntry.commits-approved-page.HumanApprovalRecord",
+          "apiName": "approvingRecord",
+          "cardinality": "MANY",
+          "displayName": "approvingRecord",
+          "linkTypeRid": "ri.HumanApprovalRecord.approval-commit-ledger-entry.CommitLedgerEntry",
           "objectTypeApiName": "CommitLedgerEntry",
           "status": "ACTIVE"
         }
@@ -1348,7 +1473,7 @@
         "aliases": [],
         "apiName": "HumanApprovalRecord",
         "datasources": [],
-        "description": "A record of human editorial approval for a page composition that has passed policy governance.",
+        "description": "A record of human approval for a composition after policy governance.",
         "displayName": "Human Approval Record",
         "icon": {
           "color": "#2D72D2",
@@ -1364,6 +1489,18 @@
             },
             "displayName": "ApprovalNotes",
             "rid": "ri.HumanApprovalRecord.approvalNotes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "approvalVerdict": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ApprovalVerdict",
+            "rid": "ri.HumanApprovalRecord.approvalVerdict",
             "status": {
               "type": "active"
             },
@@ -1388,6 +1525,18 @@
             },
             "displayName": "ApproverIdentity",
             "rid": "ri.HumanApprovalRecord.approverIdentity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HumanApprovalRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1454,12 +1603,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isFinalApproval": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsFinalApproval",
-            "rid": "ri.HumanApprovalRecord.isFinalApproval",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HumanApprovalRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HumanApprovalRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1500,7 +1661,7 @@
     "PageComposition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1512,17 +1673,8 @@
           "apiName": "parentPage",
           "cardinality": "MANY",
           "displayName": "parentPage",
-          "linkTypeRid": "ri.PageComposition.contains-panel.PanelComposition",
+          "linkTypeRid": "ri.PageComposition.page-contains-panel.PanelComposition",
           "objectTypeApiName": "PanelComposition",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "evaluatedPages",
-          "cardinality": "ONE",
-          "displayName": "evaluatedPages",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.QualityGateResult.evaluates-page.PageComposition",
-          "objectTypeApiName": "QualityGateResult",
           "status": "ACTIVE"
         }
       ],
@@ -1530,7 +1682,7 @@
         "aliases": [],
         "apiName": "PageComposition",
         "datasources": [],
-        "description": "A complete manga page assembled from multiple panel compositions, ready for quality-gate evaluation.",
+        "description": "A full manga page assembled from multiple panel compositions.",
         "displayName": "Page Composition",
         "icon": {
           "color": "#2D72D2",
@@ -1552,12 +1704,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "chapterNumber": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ChapterNumber",
-            "rid": "ri.PageComposition.chapterNumber",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PageComposition.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "chapterTitle": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ChapterTitle",
+            "rid": "ri.PageComposition.chapterTitle",
             "status": {
               "type": "active"
             },
@@ -1624,36 +1788,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSplashPage": {
+          "isCommitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsSplashPage",
-            "rid": "ri.PageComposition.isSplashPage",
+            "displayName": "IsCommitted",
+            "rid": "ri.PageComposition.isCommitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pageIndex": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "PageIndex",
-            "rid": "ri.PageComposition.pageIndex",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "renderVersion": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RenderVersion",
-            "rid": "ri.PageComposition.renderVersion",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PageComposition.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageLayout": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PageLayout",
+            "rid": "ri.PageComposition.pageLayout",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PageComposition.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1706,7 +1882,7 @@
     "PanelComposition": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1719,8 +1895,34 @@
           "cardinality": "ONE",
           "displayName": "childPanels",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PageComposition.contains-panel.PanelComposition",
+          "linkTypeRid": "ri.PageComposition.page-contains-panel.PanelComposition",
           "objectTypeApiName": "PageComposition",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "evaluatedPanel",
+          "cardinality": "MANY",
+          "displayName": "evaluatedPanel",
+          "linkTypeRid": "ri.PanelComposition.panel-evaluated-by-gate.QualityGateResult",
+          "objectTypeApiName": "QualityGateResult",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsumugu-manga-publishing-to-repository-anchor.PanelComposition",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsumugu-manga-publishing-to-canonical-parent.PanelComposition",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1728,7 +1930,7 @@
         "aliases": [],
         "apiName": "PanelComposition",
         "datasources": [],
-        "description": "A single manga panel generated by the kami-mangaka render pipeline, containing layout, dialogue, and art directives.",
+        "description": "A single manga panel composition generated by the kami-mangaka render pipeline.",
         "displayName": "Panel Composition",
         "icon": {
           "color": "#2D72D2",
@@ -1738,12 +1940,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "artStyleToken": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtStyleToken",
-            "rid": "ri.PanelComposition.artStyleToken",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PanelComposition.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1756,18 +1958,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PanelComposition.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "dialogueText": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DialogueText",
-            "rid": "ri.PanelComposition.dialogueText",
             "status": {
               "type": "active"
             },
@@ -1834,24 +2024,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDraft": {
+          "isCommitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsDraft",
-            "rid": "ri.PanelComposition.isDraft",
+            "displayName": "IsCommitted",
+            "rid": "ri.PanelComposition.isCommitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "layoutDirective": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "LayoutDirective",
-            "rid": "ri.PanelComposition.layoutDirective",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PanelComposition.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1864,6 +2054,42 @@
             },
             "displayName": "PanelIndex",
             "rid": "ri.PanelComposition.panelIndex",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderPrompt": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RenderPrompt",
+            "rid": "ri.PanelComposition.renderPrompt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PanelComposition.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "styleConsistencyScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "StyleConsistencyScore",
+            "rid": "ri.PanelComposition.styleConsistencyScore",
             "status": {
               "type": "active"
             },
@@ -1904,7 +2130,7 @@
     "PolicyGovernorDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1913,19 +2139,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "governingDecision",
-          "cardinality": "MANY",
-          "displayName": "governingDecision",
-          "linkTypeRid": "ri.PolicyGovernorDecision.governs-quality-result.QualityGateResult",
+          "apiName": "evaluatedResults",
+          "cardinality": "ONE",
+          "displayName": "evaluatedResults",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.QualityGateResult.gate-result-governed-by-policy.PolicyGovernorDecision",
           "objectTypeApiName": "QualityGateResult",
           "status": "ACTIVE"
         },
         {
-          "apiName": "approvedDecisions",
-          "cardinality": "ONE",
-          "displayName": "approvedDecisions",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HumanApprovalRecord.approves-governed-page.PolicyGovernorDecision",
+          "apiName": "governingDecision",
+          "cardinality": "MANY",
+          "displayName": "governingDecision",
+          "linkTypeRid": "ri.PolicyGovernorDecision.policy-decision-approved-by-human.HumanApprovalRecord",
           "objectTypeApiName": "HumanApprovalRecord",
           "status": "ACTIVE"
         }
@@ -1934,7 +2160,7 @@
         "aliases": [],
         "apiName": "PolicyGovernorDecision",
         "datasources": [],
-        "description": "An independent policy decision by the PolicyGovernor on whether a quality-gated page may proceed to human review or commit.",
+        "description": "An independent policy-governor decision on whether a composition may proceed.",
         "displayName": "Policy Governor Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1944,6 +2170,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PolicyGovernorDecision.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1968,12 +2206,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionCode": {
+          "decisionVerdict": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DecisionCode",
-            "rid": "ri.PolicyGovernorDecision.decisionCode",
+            "displayName": "DecisionVerdict",
+            "rid": "ri.PolicyGovernorDecision.decisionVerdict",
             "status": {
               "type": "active"
             },
@@ -2028,36 +2266,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSelfSovereign": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsSelfSovereign",
-            "rid": "ri.PolicyGovernorDecision.isSelfSovereign",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PolicyGovernorDecision.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "policyVersion": {
+          "policyRationale": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PolicyVersion",
-            "rid": "ri.PolicyGovernorDecision.policyVersion",
+            "displayName": "PolicyRationale",
+            "rid": "ri.PolicyGovernorDecision.policyRationale",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "rationale": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Rationale",
-            "rid": "ri.PolicyGovernorDecision.rationale",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PolicyGovernorDecision.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2098,7 +2336,7 @@
     "QualityGateResult": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2107,19 +2345,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "evaluatingResult",
-          "cardinality": "MANY",
-          "displayName": "evaluatingResult",
-          "linkTypeRid": "ri.QualityGateResult.evaluates-page.PageComposition",
-          "objectTypeApiName": "PageComposition",
+          "apiName": "gateResults",
+          "cardinality": "ONE",
+          "displayName": "gateResults",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.PanelComposition.panel-evaluated-by-gate.QualityGateResult",
+          "objectTypeApiName": "PanelComposition",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governedResults",
-          "cardinality": "ONE",
-          "displayName": "governedResults",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.PolicyGovernorDecision.governs-quality-result.QualityGateResult",
+          "apiName": "governingDecision",
+          "cardinality": "MANY",
+          "displayName": "governingDecision",
+          "linkTypeRid": "ri.QualityGateResult.gate-result-governed-by-policy.PolicyGovernorDecision",
           "objectTypeApiName": "PolicyGovernorDecision",
           "status": "ACTIVE"
         }
@@ -2128,7 +2366,7 @@
         "aliases": [],
         "apiName": "QualityGateResult",
         "datasources": [],
-        "description": "The outcome of a co-scientist tournament evaluation for a page composition, including scores and pass/fail verdict.",
+        "description": "Result of a co-scientist quality-gate tournament evaluating a composition.",
         "displayName": "Quality Gate Result",
         "icon": {
           "color": "#2D72D2",
@@ -2150,12 +2388,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compositeScore": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CompositeScore",
-            "rid": "ri.QualityGateResult.compositeScore",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.QualityGateResult.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -2198,6 +2436,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "evaluatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EvaluatedAt",
+            "rid": "ri.QualityGateResult.evaluatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -2222,24 +2472,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "narrativeCoherenceScore": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "NarrativeCoherenceScore",
-            "rid": "ri.QualityGateResult.narrativeCoherenceScore",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.QualityGateResult.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "styleConsistencyScore": {
+          "passScore": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "StyleConsistencyScore",
-            "rid": "ri.QualityGateResult.styleConsistencyScore",
+            "displayName": "PassScore",
+            "rid": "ri.QualityGateResult.passScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "passed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Passed",
+            "rid": "ri.QualityGateResult.passed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.QualityGateResult.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2281,18 +2555,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verdict": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Verdict",
-            "rid": "ri.QualityGateResult.verdict",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.QualityGateResult",
@@ -2300,54 +2562,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "tsumuguMangaPublishingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "tsumuguMangaPublishingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsumugu-manga-publishing-to-repository-anchor.PanelComposition",
+          "objectTypeApiName": "PanelComposition",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "tsumuguMangaPublishingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "tsumuguMangaPublishingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsumugu-manga-publishing-to-canonical-parent.PanelComposition",
+          "objectTypeApiName": "PanelComposition",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiTsumugu",
-    "description": "Ontology for the Spirit in Physics manga publishing actor that generates panel compositions, quality-gates them through a co-scientist tournament, and commits only what an independent PolicyGovernor a",
+    "description": "Governed ontology for the Tsumugu manga-publishing actor: panel/page composition generation, co-scientist quality-gate tournaments, policy-governor decisions, human approval, and append-only commit le",
     "displayName": "Tsumugu Manga Publishing Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-tsumugu-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
