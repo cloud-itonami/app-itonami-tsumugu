@@ -18,25 +18,32 @@ import type {
 
 export namespace PolicyGovernorDecision {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'decidedAt'
-    | 'decisionCode'
+    | 'decisionVerdict'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSelfSovereign'
-    | 'policyVersion'
-    | 'rationale'
+    | 'ontologyVerificationState'
+    | 'policyRationale'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly approvedDecisions: $SingleLinkAccessor<HumanApprovalRecord>;
-    readonly governingDecision: QualityGateResult.ObjectSet;
+    readonly evaluatedResults: $SingleLinkAccessor<QualityGateResult>;
+    readonly governingDecision: HumanApprovalRecord.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,9 +59,9 @@ export namespace PolicyGovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionCode'
+     *   display name: 'DecisionVerdict'
      */
-    readonly decisionCode: $PropType['string'] | undefined;
+    readonly decisionVerdict: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +89,21 @@ export namespace PolicyGovernorDecision {
     /**
      *   property status: active
      *
-     *   display name: 'IsSelfSovereign'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSelfSovereign: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PolicyVersion'
+     *   display name: 'PolicyRationale'
      */
-    readonly policyVersion: $PropType['string'] | undefined;
+    readonly policyRationale: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Rationale'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly rationale: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +146,7 @@ export interface PolicyGovernorDecision extends $ObjectTypeDefinition {
     strictProps: PolicyGovernorDecision.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PolicyGovernorDecision';
-    description: 'An independent policy decision by the PolicyGovernor on whether a quality-gated page may proceed to human review or commit.';
+    description: 'An independent policy-governor decision on whether a composition may proceed.';
     displayName: 'Policy Governor Decision';
     icon: {
       type: 'blueprint';
@@ -148,19 +155,25 @@ export interface PolicyGovernorDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      approvedDecisions: $ObjectMetadata.Link<HumanApprovalRecord, false>;
-      governingDecision: $ObjectMetadata.Link<QualityGateResult, true>;
+      evaluatedResults: $ObjectMetadata.Link<QualityGateResult, false>;
+      governingDecision: $ObjectMetadata.Link<HumanApprovalRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,9 +189,9 @@ export interface PolicyGovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionCode'
+       *   display name: 'DecisionVerdict'
        */
-      decisionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      decisionVerdict: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +219,21 @@ export interface PolicyGovernorDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSelfSovereign'
+       *   display name: 'OntologyVerificationState'
        */
-      isSelfSovereign: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PolicyVersion'
+       *   display name: 'PolicyRationale'
        */
-      policyVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      policyRationale: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Rationale'
+       *   display name: 'RepositoryAnchorId'
        */
-      rationale: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

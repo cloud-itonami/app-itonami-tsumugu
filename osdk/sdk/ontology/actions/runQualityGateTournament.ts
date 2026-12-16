@@ -17,11 +17,11 @@ export namespace runQualityGateTournament {
       nullable: false;
       type: 'double';
     };
-    compositeScore: {
-      displayName: 'CompositeScore';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -41,6 +41,12 @@ export namespace runQualityGateTournament {
       nullable: false;
       type: 'string';
     };
+    evaluatedAt: {
+      displayName: 'EvaluatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -53,17 +59,29 @@ export namespace runQualityGateTournament {
       nullable: false;
       type: 'string';
     };
-    narrativeCoherenceScore: {
-      displayName: 'NarrativeCoherenceScore';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
-    styleConsistencyScore: {
-      displayName: 'StyleConsistencyScore';
+    passed: {
+      displayName: 'Passed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    passScore: {
+      displayName: 'PassScore';
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     tournamentRound: {
       displayName: 'TournamentRound';
@@ -83,21 +101,15 @@ export namespace runQualityGateTournament {
       nullable: false;
       type: 'string';
     };
-    verdict: {
-      displayName: 'Verdict';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
   };
 
   /**
-   * Submit a page composition to the co-scientist tournament for canon fidelity, style consistency, and narrative coherence evaluation.
+   * Initiates a co-scientist tournament to evaluate panel compositions for canon fidelity and style consistency.
    */
   export interface Params {
     readonly canonFidelityScore: ActionParam.PrimitiveType<'double'>;
 
-    readonly compositeScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,27 +117,31 @@ export namespace runQualityGateTournament {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly evaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly narrativeCoherenceScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly styleConsistencyScore: ActionParam.PrimitiveType<'double'>;
+    readonly passed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly passScore: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly tournamentRound: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verdict?: ActionParam.PrimitiveType<'string'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Submit a page composition to the co-scientist tournament for canon fidelity, style consistency, and narrative coherence evaluation.
+     * Initiates a co-scientist tournament to evaluate panel compositions for canon fidelity and style consistency.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runQualityGateTournament.Params,
@@ -140,30 +156,32 @@ export namespace runQualityGateTournament {
 }
 
 /**
- * Submit a page composition to the co-scientist tournament for canon fidelity, style consistency, and narrative coherence evaluation.
+ * Initiates a co-scientist tournament to evaluate panel compositions for canon fidelity and style consistency.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"double">} canonFidelityScore
- * @param {ActionParam.PrimitiveType<"double">} [compositeScore]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [narrativeCoherenceScore]
- * @param {ActionParam.PrimitiveType<"double">} styleConsistencyScore
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [passed]
+ * @param {ActionParam.PrimitiveType<"double">} passScore
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} tournamentRound
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} [verdict]
  */
 export interface runQualityGateTournament extends ActionDefinition<runQualityGateTournament.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runQualityGateTournament';
-    description: 'Submit a page composition to the co-scientist tournament for canon fidelity, style consistency, and narrative coherence evaluation.';
+    description: 'Initiates a co-scientist tournament to evaluate panel compositions for canon fidelity and style consistency.';
     displayName: 'Run Quality Gate Tournament';
     modifiedEntities: {
       QualityGateResult: {

@@ -17,16 +17,28 @@ export namespace recordHumanApproval {
       nullable: false;
       type: 'string';
     };
+    approvalVerdict: {
+      displayName: 'ApprovalVerdict';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     approvedAt: {
       displayName: 'ApprovedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
     };
     approverIdentity: {
       displayName: 'ApproverIdentity';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -59,11 +71,17 @@ export namespace recordHumanApproval {
       nullable: false;
       type: 'string';
     };
-    isFinalApproval: {
-      displayName: 'IsFinalApproval';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +98,18 @@ export namespace recordHumanApproval {
   };
 
   /**
-   * Log a human editor's approval of a policy-governed page composition, optionally with editorial notes.
+   * Records a human approver's verdict on a policy-governed composition.
    */
   export interface Params {
     readonly approvalNotes: ActionParam.PrimitiveType<'string'>;
 
-    readonly approvedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly approvalVerdict: ActionParam.PrimitiveType<'string'>;
+
+    readonly approvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly approverIdentity: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,7 +121,9 @@ export namespace recordHumanApproval {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFinalApproval?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace recordHumanApproval {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Log a human editor's approval of a policy-governed page composition, optionally with editorial notes.
+     * Records a human approver's verdict on a policy-governed composition.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordHumanApproval.Params,
@@ -124,28 +148,31 @@ export namespace recordHumanApproval {
 }
 
 /**
- * Log a human editor's approval of a policy-governed page composition, optionally with editorial notes.
+ * Records a human approver's verdict on a policy-governed composition.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} approvalNotes
- * @param {ActionParam.PrimitiveType<"timestamp">} approvedAt
+ * @param {ActionParam.PrimitiveType<"string">} approvalVerdict
+ * @param {ActionParam.PrimitiveType<"timestamp">} [approvedAt]
  * @param {ActionParam.PrimitiveType<"string">} approverIdentity
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFinalApproval]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordHumanApproval extends ActionDefinition<recordHumanApproval.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordHumanApproval';
-    description: "Log a human editor's approval of a policy-governed page composition, optionally with editorial notes.";
+    description: "Records a human approver's verdict on a policy-governed composition.";
     displayName: 'Record Human Approval';
     modifiedEntities: {
       HumanApprovalRecord: {

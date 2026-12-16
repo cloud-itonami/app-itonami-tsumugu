@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PageComposition } from './PageComposition.js';
+import type { PanelComposition } from './PanelComposition.js';
 import type { PolicyGovernorDecision } from './PolicyGovernorDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,22 +19,24 @@ import type {
 export namespace QualityGateResult {
   export type PropertyKeys =
     | 'canonFidelityScore'
-    | 'compositeScore'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'evaluatedAt'
     | 'executionMode'
     | 'governanceStatus'
-    | 'narrativeCoherenceScore'
-    | 'styleConsistencyScore'
+    | 'ontologyVerificationState'
+    | 'passed'
+    | 'passScore'
+    | 'repositoryAnchorId'
     | 'tournamentRound'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verdict';
+    | 'validationDigest';
 
   export interface Links {
-    readonly evaluatingResult: PageComposition.ObjectSet;
-    readonly governedResults: $SingleLinkAccessor<PolicyGovernorDecision>;
+    readonly gateResults: $SingleLinkAccessor<PanelComposition>;
+    readonly governingDecision: PolicyGovernorDecision.ObjectSet;
   }
 
   export interface Props {
@@ -47,9 +49,9 @@ export namespace QualityGateResult {
     /**
      *   property status: active
      *
-     *   display name: 'CompositeScore'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compositeScore: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,6 +73,12 @@ export namespace QualityGateResult {
     /**
      *   property status: active
      *
+     *   display name: 'EvaluatedAt'
+     */
+    readonly evaluatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -83,15 +91,27 @@ export namespace QualityGateResult {
     /**
      *   property status: active
      *
-     *   display name: 'NarrativeCoherenceScore'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly narrativeCoherenceScore: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StyleConsistencyScore'
+     *   display name: 'Passed'
      */
-    readonly styleConsistencyScore: $PropType['double'] | undefined;
+    readonly passed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PassScore'
+     */
+    readonly passScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +130,6 @@ export namespace QualityGateResult {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Verdict'
-     */
-    readonly verdict: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,7 +160,7 @@ export interface QualityGateResult extends $ObjectTypeDefinition {
     strictProps: QualityGateResult.StrictProps;
     requiredProps: 'entityId';
     apiName: 'QualityGateResult';
-    description: 'The outcome of a co-scientist tournament evaluation for a page composition, including scores and pass/fail verdict.';
+    description: 'Result of a co-scientist quality-gate tournament evaluating a composition.';
     displayName: 'Quality Gate Result';
     icon: {
       type: 'blueprint';
@@ -155,14 +169,14 @@ export interface QualityGateResult extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatingResult: $ObjectMetadata.Link<PageComposition, true>;
-      governedResults: $ObjectMetadata.Link<PolicyGovernorDecision, false>;
+      gateResults: $ObjectMetadata.Link<PanelComposition, false>;
+      governingDecision: $ObjectMetadata.Link<PolicyGovernorDecision, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,9 +191,9 @@ export interface QualityGateResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompositeScore'
+       *   display name: 'CanonicalTargetId'
        */
-      compositeScore: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,6 +215,12 @@ export interface QualityGateResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EvaluatedAt'
+       */
+      evaluatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -213,15 +233,27 @@ export interface QualityGateResult extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NarrativeCoherenceScore'
+       *   display name: 'OntologyVerificationState'
        */
-      narrativeCoherenceScore: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StyleConsistencyScore'
+       *   display name: 'Passed'
        */
-      styleConsistencyScore: $PropertyDef<'double', 'nullable', 'single'>;
+      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PassScore'
+       */
+      passScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,12 +272,6 @@ export interface QualityGateResult extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Verdict'
-       */
-      verdict: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.QualityGateResult';
     status: 'ACTIVE';

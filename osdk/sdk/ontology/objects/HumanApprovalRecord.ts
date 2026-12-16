@@ -19,20 +19,23 @@ import type {
 export namespace HumanApprovalRecord {
   export type PropertyKeys =
     | 'approvalNotes'
+    | 'approvalVerdict'
     | 'approvedAt'
     | 'approverIdentity'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isFinalApproval'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly approvedRecords: $SingleLinkAccessor<CommitLedgerEntry>;
-    readonly approvingRecord: PolicyGovernorDecision.ObjectSet;
+    readonly approvalRecords: $SingleLinkAccessor<PolicyGovernorDecision>;
+    readonly approvingRecord: CommitLedgerEntry.ObjectSet;
   }
 
   export interface Props {
@@ -45,6 +48,12 @@ export namespace HumanApprovalRecord {
     /**
      *   property status: active
      *
+     *   display name: 'ApprovalVerdict'
+     */
+    readonly approvalVerdict: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ApprovedAt'
      */
     readonly approvedAt: $PropType['timestamp'] | undefined;
@@ -54,6 +63,12 @@ export namespace HumanApprovalRecord {
      *   display name: 'ApproverIdentity'
      */
     readonly approverIdentity: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +102,15 @@ export namespace HumanApprovalRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsFinalApproval'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isFinalApproval: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface HumanApprovalRecord extends $ObjectTypeDefinition {
     strictProps: HumanApprovalRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HumanApprovalRecord';
-    description: 'A record of human editorial approval for a page composition that has passed policy governance.';
+    description: 'A record of human approval for a composition after policy governance.';
     displayName: 'Human Approval Record';
     icon: {
       type: 'blueprint';
@@ -141,14 +162,14 @@ export interface HumanApprovalRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      approvedRecords: $ObjectMetadata.Link<CommitLedgerEntry, false>;
-      approvingRecord: $ObjectMetadata.Link<PolicyGovernorDecision, true>;
+      approvalRecords: $ObjectMetadata.Link<PolicyGovernorDecision, false>;
+      approvingRecord: $ObjectMetadata.Link<CommitLedgerEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,6 +184,12 @@ export interface HumanApprovalRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ApprovalVerdict'
+       */
+      approvalVerdict: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ApprovedAt'
        */
       approvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -172,6 +199,12 @@ export interface HumanApprovalRecord extends $ObjectTypeDefinition {
        *   display name: 'ApproverIdentity'
        */
       approverIdentity: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -205,9 +238,15 @@ export interface HumanApprovalRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsFinalApproval'
+       *   display name: 'OntologyVerificationState'
        */
-      isFinalApproval: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

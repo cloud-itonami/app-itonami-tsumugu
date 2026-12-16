@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PanelComposition } from './PanelComposition.js';
-import type { QualityGateResult } from './QualityGateResult.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +18,22 @@ import type {
 export namespace PageComposition {
   export type PropertyKeys =
     | 'assembledAt'
-    | 'chapterNumber'
+    | 'canonicalTargetId'
+    | 'chapterTitle'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSplashPage'
-    | 'pageIndex'
-    | 'renderVersion'
+    | 'isCommitted'
+    | 'ontologyVerificationState'
+    | 'pageLayout'
+    | 'repositoryAnchorId'
     | 'totalPanels'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly evaluatedPages: $SingleLinkAccessor<QualityGateResult>;
     readonly parentPage: PanelComposition.ObjectSet;
   }
 
@@ -47,9 +47,15 @@ export namespace PageComposition {
     /**
      *   property status: active
      *
-     *   display name: 'ChapterNumber'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chapterNumber: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChapterTitle'
+     */
+    readonly chapterTitle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,21 +89,27 @@ export namespace PageComposition {
     /**
      *   property status: active
      *
-     *   display name: 'IsSplashPage'
+     *   display name: 'IsCommitted'
      */
-    readonly isSplashPage: $PropType['boolean'] | undefined;
+    readonly isCommitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PageIndex'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly pageIndex: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenderVersion'
+     *   display name: 'PageLayout'
      */
-    readonly renderVersion: $PropType['string'] | undefined;
+    readonly pageLayout: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +158,7 @@ export interface PageComposition extends $ObjectTypeDefinition {
     strictProps: PageComposition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PageComposition';
-    description: 'A complete manga page assembled from multiple panel compositions, ready for quality-gate evaluation.';
+    description: 'A full manga page assembled from multiple panel compositions.';
     displayName: 'Page Composition';
     icon: {
       type: 'blueprint';
@@ -155,13 +167,12 @@ export interface PageComposition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      evaluatedPages: $ObjectMetadata.Link<QualityGateResult, false>;
       parentPage: $ObjectMetadata.Link<PanelComposition, true>;
     };
     pluralDisplayName: '';
@@ -177,9 +188,15 @@ export interface PageComposition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChapterNumber'
+       *   display name: 'CanonicalTargetId'
        */
-      chapterNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChapterTitle'
+       */
+      chapterTitle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,21 +230,27 @@ export interface PageComposition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSplashPage'
+       *   display name: 'IsCommitted'
        */
-      isSplashPage: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCommitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PageIndex'
+       *   display name: 'OntologyVerificationState'
        */
-      pageIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenderVersion'
+       *   display name: 'PageLayout'
        */
-      renderVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      pageLayout: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

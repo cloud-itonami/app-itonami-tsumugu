@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generatePanelComposition {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artStyleToken: {
-      displayName: 'ArtStyleToken';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -22,12 +22,6 @@ export namespace generatePanelComposition {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    dialogueText: {
-      displayName: 'DialogueText';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,16 +53,16 @@ export namespace generatePanelComposition {
       nullable: false;
       type: 'string';
     };
-    isDraft: {
-      displayName: 'IsDraft';
+    isCommitted: {
+      displayName: 'IsCommitted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    layoutDirective: {
-      displayName: 'LayoutDirective';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     panelIndex: {
@@ -76,6 +70,24 @@ export namespace generatePanelComposition {
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    renderPrompt: {
+      displayName: 'RenderPrompt';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    styleConsistencyScore: {
+      displayName: 'StyleConsistencyScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +104,12 @@ export namespace generatePanelComposition {
   };
 
   /**
-   * Invoke the kami-mangaka render pipeline to produce a new panel composition for a given page context.
+   * Creates a new panel composition via the kami-mangaka render pipeline for a given page.
    */
   export interface Params {
-    readonly artStyleToken?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly dialogueText: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -111,11 +121,17 @@ export namespace generatePanelComposition {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDraft?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCommitted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly layoutDirective: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly panelIndex: ActionParam.PrimitiveType<'integer'>;
+
+    readonly renderPrompt: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly styleConsistencyScore: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace generatePanelComposition {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Invoke the kami-mangaka render pipeline to produce a new panel composition for a given page context.
+     * Creates a new panel composition via the kami-mangaka render pipeline for a given page.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generatePanelComposition.Params,
@@ -140,30 +156,32 @@ export namespace generatePanelComposition {
 }
 
 /**
- * Invoke the kami-mangaka render pipeline to produce a new panel composition for a given page context.
+ * Creates a new panel composition via the kami-mangaka render pipeline for a given page.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [artStyleToken]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} dialogueText
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDraft]
- * @param {ActionParam.PrimitiveType<"string">} layoutDirective
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCommitted]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} panelIndex
+ * @param {ActionParam.PrimitiveType<"string">} renderPrompt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} styleConsistencyScore
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generatePanelComposition extends ActionDefinition<generatePanelComposition.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generatePanelComposition';
-    description: 'Invoke the kami-mangaka render pipeline to produce a new panel composition for a given page context.';
+    description: 'Creates a new panel composition via the kami-mangaka render pipeline for a given page.';
     displayName: 'Generate Panel Composition';
     modifiedEntities: {
       PanelComposition: {

@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace appendCommitLedgerEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    atProtoUri: {
-      displayName: 'AtProtoUri';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    cid: {
-      displayName: 'Cid';
+    commitSequence: {
+      displayName: 'CommitSequence';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     committedAt: {
       displayName: 'CommittedAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    contentDigest: {
+      displayName: 'ContentDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -59,17 +65,23 @@ export namespace appendCommitLedgerEntry {
       nullable: false;
       type: 'string';
     };
-    isRelayPublished: {
-      displayName: 'IsRelayPublished';
+    isImmutable: {
+      displayName: 'IsImmutable';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    ledgerIndex: {
-      displayName: 'LedgerIndex';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +98,16 @@ export namespace appendCommitLedgerEntry {
   };
 
   /**
-   * Record a fully approved page composition as a new append-only entry in the commit ledger and publish to the AT Protocol PDS.
+   * Appends an immutable entry to the append-only commit ledger after full governance clearance.
    */
   export interface Params {
-    readonly atProtoUri: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cid: ActionParam.PrimitiveType<'string'>;
+    readonly commitSequence: ActionParam.PrimitiveType<'integer'>;
 
-    readonly committedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly committedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly contentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +119,11 @@ export namespace appendCommitLedgerEntry {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRelayPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isImmutable: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly ledgerIndex?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace appendCommitLedgerEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a fully approved page composition as a new append-only entry in the commit ledger and publish to the AT Protocol PDS.
+     * Appends an immutable entry to the append-only commit ledger after full governance clearance.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: appendCommitLedgerEntry.Params,
@@ -132,29 +148,31 @@ export namespace appendCommitLedgerEntry {
 }
 
 /**
- * Record a fully approved page composition as a new append-only entry in the commit ledger and publish to the AT Protocol PDS.
+ * Appends an immutable entry to the append-only commit ledger after full governance clearance.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} atProtoUri
- * @param {ActionParam.PrimitiveType<"string">} cid
- * @param {ActionParam.PrimitiveType<"timestamp">} committedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} commitSequence
+ * @param {ActionParam.PrimitiveType<"timestamp">} [committedAt]
+ * @param {ActionParam.PrimitiveType<"string">} contentDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRelayPublished]
- * @param {ActionParam.PrimitiveType<"integer">} [ledgerIndex]
+ * @param {ActionParam.PrimitiveType<"boolean">} isImmutable
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface appendCommitLedgerEntry extends ActionDefinition<appendCommitLedgerEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'appendCommitLedgerEntry';
-    description: 'Record a fully approved page composition as a new append-only entry in the commit ledger and publish to the AT Protocol PDS.';
+    description: 'Appends an immutable entry to the append-only commit ledger after full governance clearance.';
     displayName: 'Append Commit Ledger Entry';
     modifiedEntities: {
       CommitLedgerEntry: {
